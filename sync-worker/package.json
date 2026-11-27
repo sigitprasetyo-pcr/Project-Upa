@@ -1,0 +1,16 @@
+{
+  "name": "slims-tv-sync-worker",
+  "version": "1.0.0",
+  "description": "Background read-only telemetry worker for SLiMS TV Dashboard",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "mysql2": "^3.11.3",
+    "redis": "^4.7.0"
+  }
+}

@@ -1,0 +1,130 @@
+services:
+  mysql-local:
+    image: mysql:8.0
+    container_name: slims-tv-mysql-local
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-slims_root_secret_2026}
+      MYSQL_DATABASE: ${MYSQL_LOCAL_DATABASE:-slims_tv_dashboard}
+      MYSQL_USER: ${MYSQL_LOCAL_USER:-slims_tv}
+      MYSQL_PASSWORD: ${MYSQL_LOCAL_PASSWORD:-slims_tv_secret_2026}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_local_data:/var/lib/mysql
+      - ./docker/mysql-local/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - slims-tv-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: slims-tv-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - slims-tv-net
+
+  sync-worker:
+    build:
+      context: ./sync-worker
+      dockerfile: Dockerfile
+    container_name: slims-tv-sync-worker
+    restart: unless-stopped
+    depends_on:
+      mysql-local:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      MYSQL_LOCAL_HOST: ${MYSQL_LOCAL_HOST:-mysql-local}
+      MYSQL_LOCAL_PORT: ${MYSQL_LOCAL_PORT:-3306}
+      MYSQL_LOCAL_USER: ${MYSQL_LOCAL_USER:-slims_tv}
+      MYSQL_LOCAL_PASSWORD: ${MYSQL_LOCAL_PASSWORD:-slims_tv_secret_2026}
+      MYSQL_LOCAL_DATABASE: ${MYSQL_LOCAL_DATABASE:-slims_tv_dashboard}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-20}
+      SLIMS_DEMO_FALLBACK: ${SLIMS_DEMO_FALLBACK:-true}
+      SLIMS_PUSAT_HOST: ${SLIMS_PUSAT_HOST:-}
+      SLIMS_PUSAT_PORT: ${SLIMS_PUSAT_PORT:-3306}
+      SLIMS_PUSAT_USER: ${SLIMS_PUSAT_USER:-}
+      SLIMS_PUSAT_PASSWORD: ${SLIMS_PUSAT_PASSWORD:-}
+      SLIMS_PUSAT_DATABASE: ${SLIMS_PUSAT_DATABASE:-}
+      SLIMS_CABANG_B_HOST: ${SLIMS_CABANG_B_HOST:-}
+      SLIMS_CABANG_B_PORT: ${SLIMS_CABANG_B_PORT:-3306}
+      SLIMS_CABANG_B_USER: ${SLIMS_CABANG_B_USER:-}
+      SLIMS_CABANG_B_PASSWORD: ${SLIMS_CABANG_B_PASSWORD:-}
+      SLIMS_CABANG_B_DATABASE: ${SLIMS_CABANG_B_DATABASE:-}
+    networks:
+      - slims-tv-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: slims-tv-backend
+    restart: unless-stopped
+    depends_on:
+      mysql-local:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${BACKEND_PORT:-4000}
+      JWT_SECRET: ${JWT_SECRET:-ganti_dengan_secret_acak_minimal_32_karakter_aman}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      ADMIN_DEFAULT_USERNAME: ${ADMIN_DEFAULT_USERNAME:-admin}
+      ADMIN_DEFAULT_PASSWORD: ${ADMIN_DEFAULT_PASSWORD:-admin123}
+      MYSQL_LOCAL_HOST: ${MYSQL_LOCAL_HOST:-mysql-local}
+      MYSQL_LOCAL_PORT: ${MYSQL_LOCAL_PORT:-3306}
+      MYSQL_LOCAL_USER: ${MYSQL_LOCAL_USER:-slims_tv}
+      MYSQL_LOCAL_PASSWORD: ${MYSQL_LOCAL_PASSWORD:-slims_tv_secret_2026}
+      MYSQL_LOCAL_DATABASE: ${MYSQL_LOCAL_DATABASE:-slims_tv_dashboard}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+    ports:
+      - "${BACKEND_PORT:-4000}:4000"
+    volumes:
+      - backend_uploads:/app/src/uploads
+    networks:
+      - slims-tv-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: slims-tv-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - slims-tv-net
+
+volumes:
+  mysql_local_data:
+  redis_data:
+  backend_uploads:
+
+networks:
+  slims-tv-net:
+    driver: bridge
