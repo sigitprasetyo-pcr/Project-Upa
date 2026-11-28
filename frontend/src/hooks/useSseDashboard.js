@@ -107,7 +107,7 @@ const COLD_START_PREVIEW_SNAPSHOT = {
     ]
   },
   karyaIlmiah: {
-    periodeLabel: 'Akumulasi Wisuda Periode Gasal 2025/2026',
+    periodeLabel: 'Akumulasi Periode Wisuda Ganjil 2026/2027',
     counts: { d3Ta: 1210, skripsiS1: 8430, tesisS2: 1450, disertasiS3: 320, total: 11410 },
     latest: [
       { id: '#TA-26081', badge: 'SKRIPSI - S1', title: 'Analisis Sistem Informasi Perpustakaan Real-Time Berbasis RFID & IoT', faculty: 'Fakultas Teknik & Ilmu Komputer', year: '2026' },

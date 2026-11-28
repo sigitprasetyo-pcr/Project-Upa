@@ -11,7 +11,7 @@ export default function AutoScrollList({
 }) {
   if (!items || items.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center text-[13px] text-on-surface-variant">
+      <div className="flex-1 flex items-center justify-center text-[15px] text-on-surface-variant">
         {emptyText}
       </div>
     );

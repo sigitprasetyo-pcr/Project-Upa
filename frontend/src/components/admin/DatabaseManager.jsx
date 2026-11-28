@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Database, Plus, RefreshCw, Activity, Trash2, Edit3, X } from 'lucide-react';
 
-const LABEL_CLS = 'text-[11px] text-on-surface-variant uppercase tracking-wider font-semibold block mb-1';
-const INPUT_CLS = 'w-full bg-surface-container-low border border-surface-variant/45 rounded-lg px-3 py-2 text-on-surface focus:border-secondary focus:outline-none';
+const LABEL_CLS = 'text-[11px] text-on-surface-variant uppercase tracking-wider font-semibold block mb-1.5';
+const INPUT_CLS = 'w-full bg-surface-container-low border border-surface-variant/45 hover:border-surface-variant/75 rounded-lg px-3.5 py-2.5 text-[13px] text-on-surface placeholder:text-outline/60 focus:border-secondary focus:bg-surface-container-lowest focus:outline-none transition-colors';
 
 const BRANCH_INPUT_FIELDS = [
   { key: 'db_host', label: 'Host / IP SLiMS', type: 'text', placeholder: '192.168.1.10' },
@@ -19,27 +19,27 @@ const LOCAL_DATA_FIELDS = [
 
 function ModalShell({ title, submitLabel, onClose, onSubmit, children }) {
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-md bg-surface-container rounded-xl border border-surface-variant/55 p-5 space-y-3 shadow-2xl"
+        className="w-full max-w-md bg-surface-container rounded-2xl border border-surface-variant/55 p-6 space-y-4 shadow-2xl"
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between pb-3 border-b border-surface-variant/35">
           <h3 className="font-display text-[18px] font-semibold text-on-surface">{title}</h3>
-          <button type="button" onClick={onClose} className="text-outline hover:text-on-surface">
+          <button type="button" onClick={onClose} className="text-outline hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-high transition-colors cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-3 text-[13px]">{children}</div>
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="grid grid-cols-2 gap-3.5 text-[13px]">{children}</div>
+        <div className="flex justify-end gap-2.5 pt-3 border-t border-surface-variant/35">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-lg bg-surface-container-high text-on-surface-variant text-[13px] border border-surface-variant/40"
+            className="px-4 py-2 rounded-xl bg-surface-container-high hover:bg-surface-bright text-on-surface-variant hover:text-on-surface text-[13px] border border-surface-variant/45 transition-colors cursor-pointer"
           >
             Batal
           </button>
-          <button type="submit" className="px-4 py-2 rounded-lg bg-secondary text-on-secondary font-bold text-[13px]">
+          <button type="submit" className="px-4 py-2 rounded-xl bg-secondary hover:bg-secondary/90 text-on-secondary font-bold text-[13px] transition-colors cursor-pointer">
             {submitLabel}
           </button>
         </div>
@@ -103,11 +103,11 @@ export default function DatabaseManager({
   };
 
   return (
-    <section className="bg-surface-container rounded-xl p-5 border border-surface-variant/45 shadow-sm flex flex-col">
+    <section className="bg-surface-container rounded-2xl p-6 border border-surface-variant/45 shadow-sm flex flex-col">
       <div>
-        <div className="flex items-start justify-between mb-4 gap-3">
+        <div className="flex flex-wrap items-start justify-between mb-4 gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary border border-secondary/25 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary border border-secondary/25 shrink-0">
               <Database className="w-5 h-5" />
             </div>
             <div>
@@ -123,14 +123,14 @@ export default function DatabaseManager({
           <button
             type="button"
             onClick={() => setShowLocalModal(true)}
-            className="px-3 py-1.5 rounded-lg bg-secondary/15 hover:bg-secondary/25 text-secondary text-[12px] font-bold border border-secondary/40 transition-colors flex items-center gap-1.5 shrink-0"
+            className="px-3.5 py-2 rounded-xl bg-secondary/15 hover:bg-secondary/25 text-secondary text-[12px] font-bold border border-secondary/40 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Data Lokal</span>
           </button>
         </div>
 
-        <div className={expanded ? 'grid grid-cols-1 xl:grid-cols-12 gap-4 items-start' : 'flex flex-col gap-3.5'}>
+        <div className={expanded ? 'grid grid-cols-1 xl:grid-cols-12 gap-4 items-start' : 'flex flex-col gap-4'}>
           {/* Connected DB Rows */}
           <div className={expanded ? 'xl:col-span-6' : ''}>
             {expanded && (
@@ -138,14 +138,14 @@ export default function DatabaseManager({
                 Server Database SLiMS ({branches.length})
               </div>
             )}
-            <div className="flex flex-col gap-2 bg-surface-container-lowest p-3 rounded-lg border border-surface-variant/35">
+            <div className="flex flex-col gap-2 bg-surface-container-lowest/80 p-3.5 rounded-xl border border-surface-variant/40">
               {branches.map((br) => {
                 const isOnline = br.last_status === 'online';
                 const isDemo = br.last_status === 'demo' || !br.db_host;
                 return (
                   <div
                     key={br.branch_code}
-                    className="p-2.5 rounded-lg bg-surface-container-low border border-surface-variant/35 flex items-center justify-between gap-2"
+                    className="p-3 rounded-xl bg-surface-container-low border border-surface-variant/40 hover:border-surface-variant/70 transition-colors flex items-center justify-between gap-2"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
@@ -164,10 +164,14 @@ export default function DatabaseManager({
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center gap-2.5 shrink-0">
                       <span
-                        className={`font-display text-[11px] font-semibold tabular-nums ${
-                          isOnline ? 'text-secondary' : isDemo ? 'text-primary-container' : 'text-error'
+                        className={`font-display text-[11px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums border ${
+                          isOnline
+                            ? 'bg-secondary/10 text-secondary border-secondary/25'
+                            : isDemo
+                            ? 'bg-primary-container/10 text-primary-container border-primary-container/25'
+                            : 'bg-error-container/20 text-error border-error/30'
                         }`}
                       >
                         {isOnline ? `${br.last_ping_ms ?? 4}ms • Online` : isDemo ? 'Lokal / Demo' : 'Offline'}
@@ -175,7 +179,7 @@ export default function DatabaseManager({
                       <button
                         type="button"
                         onClick={() => setEditingBranch({ ...br, db_password: '' })}
-                        className="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-bright text-on-surface-variant hover:text-secondary text-[12px] border border-surface-variant/35 flex items-center gap-1 transition-colors"
+                        className="px-2.5 py-1 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface-variant hover:text-secondary text-[12px] border border-surface-variant/40 flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <Edit3 className="w-3 h-3" />
                         Edit
@@ -195,8 +199,8 @@ export default function DatabaseManager({
               </div>
               <div
                 className={`${
-                  expanded ? 'max-h-[340px]' : 'max-h-44'
-                } overflow-y-auto flex flex-col gap-2 bg-surface-container-lowest p-3 rounded-lg border border-surface-variant/35`}
+                  expanded ? 'max-h-[340px]' : 'max-h-48'
+                } overflow-y-auto flex flex-col gap-2 bg-surface-container-lowest/80 p-3.5 rounded-xl border border-surface-variant/40`}
               >
                 {localOverrides.length === 0 ? (
                   <span className="text-[12px] text-outline p-4 text-center">
@@ -206,11 +210,11 @@ export default function DatabaseManager({
                   localOverrides.map((ov) => (
                     <div
                       key={ov.id}
-                      className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-surface-container-low border border-surface-variant/35 text-[12px]"
+                      className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-surface-container-low border border-surface-variant/40 hover:border-surface-variant/70 transition-colors text-[12px]"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="px-1.5 py-0.5 rounded bg-primary-container/15 text-primary text-[10px] font-mono uppercase shrink-0">
+                          <span className="px-2 py-0.5 rounded-md bg-primary-container/15 text-primary text-[10px] font-mono uppercase shrink-0 border border-primary-container/20">
                             {ov.branch_code} • {ov.category}
                           </span>
                           <span className="text-on-surface font-medium truncate">{ov.title}</span>
@@ -224,7 +228,7 @@ export default function DatabaseManager({
                         <button
                           type="button"
                           onClick={() => onDeleteLocalData?.(ov.id)}
-                          className="text-error hover:text-on-error-container p-1 rounded hover:bg-error-container/30 transition-colors"
+                          className="text-error hover:text-on-error-container p-1.5 rounded-lg hover:bg-error-container/30 transition-colors cursor-pointer"
                           title="Hapus data lokal"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -240,12 +244,12 @@ export default function DatabaseManager({
       </div>
 
       {/* Action Bar */}
-      <div className="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-surface-variant/35">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 pt-3.5 border-t border-surface-variant/40">
         <button
           type="button"
           onClick={handleManualSync}
           disabled={syncing}
-          className="px-3.5 py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface text-[13px] border border-surface-variant/45 transition-colors flex items-center gap-2 font-medium"
+          className="px-4 py-2 rounded-xl bg-surface-container-high hover:bg-surface-bright hover:border-secondary/40 text-on-surface text-[13px] border border-surface-variant/45 transition-colors flex items-center gap-2 font-medium cursor-pointer disabled:opacity-60"
         >
           <RefreshCw className={`w-4 h-4 text-secondary ${syncing ? 'animate-spin' : ''}`} />
           <span>{syncing ? 'Menyinkronkan...' : 'Sinkronisasi Manual Sekarang'}</span>
@@ -255,7 +259,7 @@ export default function DatabaseManager({
           type="button"
           onClick={handleTestAll}
           disabled={testing}
-          className="px-3.5 py-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface text-[13px] border border-transparent hover:border-surface-variant/40 transition-colors flex items-center gap-2 font-medium"
+          className="px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface text-[13px] border border-surface-variant/40 transition-colors flex items-center gap-2 font-medium cursor-pointer disabled:opacity-60"
         >
           <Activity className="w-4 h-4 text-secondary" />
           <span>{testing ? 'Menguji...' : 'Uji Koneksi Semua DB'}</span>

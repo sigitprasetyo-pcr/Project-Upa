@@ -31,10 +31,10 @@ export default function WidgetToggle({ visibility = {}, onToggle }) {
   const activeCount = WIDGET_ITEMS.filter((item) => visibility[item.key] !== false).length;
 
   return (
-    <section className="bg-surface-container rounded-xl p-5 border border-surface-variant/45 shadow-sm">
+    <section className="bg-surface-container rounded-2xl p-6 border border-surface-variant/45 shadow-sm">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary border border-secondary/25 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary border border-secondary/25 shrink-0">
             <ToggleRight className="w-5 h-5" />
           </div>
           <div>
@@ -46,22 +46,22 @@ export default function WidgetToggle({ visibility = {}, onToggle }) {
             </p>
           </div>
         </div>
-        <span className="font-display px-2.5 py-1 rounded bg-secondary/10 border border-secondary/30 text-secondary text-[11px] font-bold tracking-[0.06em] tabular-nums shrink-0">
+        <span className="font-display px-3 py-1 rounded-full bg-secondary/10 border border-secondary/30 text-secondary text-[11px] font-bold tracking-[0.06em] tabular-nums shrink-0">
           {activeCount} / {WIDGET_ITEMS.length} AKTIF
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3 bg-surface-container-lowest rounded-lg border border-surface-variant/35">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 p-3.5 bg-surface-container-lowest/80 rounded-xl border border-surface-variant/40">
         {WIDGET_ITEMS.map((item) => {
           const IconComp = item.icon;
           const isChecked = visibility[item.key] !== false;
           return (
             <label
               key={item.key}
-              className={`flex items-center justify-between p-2.5 rounded-lg transition-colors cursor-pointer border ${
+              className={`flex items-center justify-between p-3 rounded-xl transition-all cursor-pointer border ${
                 isChecked
-                  ? 'bg-surface-container-low border-surface-variant/45 hover:border-secondary/40'
-                  : 'bg-surface-container-lowest border-surface-variant/25 opacity-70 hover:opacity-100'
+                  ? 'bg-surface-container-low border-surface-variant/45 hover:border-secondary/45'
+                  : 'bg-surface-container-lowest border-surface-variant/30 opacity-65 hover:opacity-100'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0 pr-2">
@@ -70,7 +70,7 @@ export default function WidgetToggle({ visibility = {}, onToggle }) {
                   <span className="text-[13px] font-medium text-on-surface truncate block leading-tight">
                     {item.label}
                   </span>
-                  <span className="text-[10px] text-outline uppercase tracking-wider font-medium">
+                  <span className="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5 block">
                     {item.slide}
                   </span>
                 </div>
@@ -86,7 +86,7 @@ export default function WidgetToggle({ visibility = {}, onToggle }) {
         })}
       </div>
 
-      <p className="mt-3 text-[12px] text-outline flex items-center gap-2">
+      <p className="mt-3.5 text-[12px] text-on-surface-variant flex items-center gap-2">
         <Radio className="w-3.5 h-3.5 text-secondary shrink-0" />
         <span>
           Perubahan visibilitas langsung disinkronkan ke layar TV tanpa me-reload browser.

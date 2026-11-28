@@ -11,18 +11,18 @@ export default function QrContactCard({ config, compact = false, stacked = false
 
   return (
     <div
-      className={`bg-surface-container-low rounded-xl border border-surface-variant/30 flex shadow-sm shrink-0 ${
+      className={`tv-card rounded-xl border border-white/[0.08] flex shrink-0 ${
         stacked
-          ? 'flex-col p-5 gap-4 items-stretch'
+          ? 'flex-col p-4 gap-3 items-stretch'
           : compact
-          ? 'items-center justify-between p-4 gap-4'
-          : 'items-center justify-between p-5 gap-6 h-[170px]'
+          ? 'items-center justify-between p-3 gap-3'
+          : 'items-center justify-between p-3.5 gap-4 h-[162px]'
       }`}
     >
       {/* Left / Top: Real Scannable QR Code */}
-      <div className="flex items-center gap-4 min-w-0">
+      <div className="flex items-center gap-3.5 min-w-0">
         <div
-          className={`bg-white p-2 rounded-lg flex items-center justify-center shrink-0 shadow-md ${
+          className={`bg-white p-2 rounded-xl flex items-center justify-center shrink-0 ring-2 ring-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.4)] ${
             compact ? 'w-[92px] h-[92px]' : 'w-28 h-28'
           }`}
         >
@@ -30,27 +30,27 @@ export default function QrContactCard({ config, compact = false, stacked = false
             value={portalUrl}
             size={compact ? 76 : 96}
             bgColor="#ffffff"
-            fgColor="#0a0e18"
+            fgColor="#080c14"
             level="M"
           />
         </div>
         <div className="flex flex-col min-w-0 flex-1">
           <span
             className={`font-display font-semibold tracking-tight text-on-surface ${
-              stacked ? 'text-[19px] leading-6 break-words' : 'text-[21px] leading-7 truncate'
+              stacked ? 'text-[21px] leading-7 break-words' : 'text-[23px] leading-7 truncate'
             }`}
           >
             {qrLabel}
           </span>
           <span
-            className={`text-[14px] leading-5 text-on-surface-variant mt-0.5 ${
+            className={`text-[16px] leading-5 text-on-surface-variant mt-0.5 ${
               stacked ? 'break-words' : 'line-clamp-2'
             }`}
           >
             {qrDesc}
           </span>
           <span
-            className={`text-[12px] text-secondary font-semibold tracking-[0.04em] mt-1.5 ${
+            className={`text-[14px] text-secondary font-semibold tracking-[0.01em] mt-1.5 ${
               stacked ? 'break-all' : 'truncate'
             }`}
           >
@@ -59,13 +59,13 @@ export default function QrContactCard({ config, compact = false, stacked = false
         </div>
       </div>
 
-      <div className={stacked ? 'h-px w-full bg-surface-variant/40' : 'h-20 w-px bg-surface-variant/40 shrink-0'} />
+      <div className={stacked ? 'h-px w-full bg-white/[0.08]' : 'h-20 w-px bg-white/[0.08] shrink-0'} />
 
       {/* Right / Bottom: Helpdesk & Schedule */}
-      <div className={`flex flex-col gap-2 ${stacked ? 'w-full' : 'shrink-0 min-w-[260px]'}`}>
+      <div className={`flex flex-col gap-1.5 ${stacked ? 'w-full' : 'shrink-0 min-w-[275px]'}`}>
         <div className="flex items-center gap-2">
           <Headphones className="w-4 h-4 text-secondary shrink-0" />
-          <span className="text-[14px] text-on-surface font-semibold">
+          <span className="text-[16px] text-on-surface font-semibold">
             Helpdesk:{' '}
             <span className="font-display text-primary tabular-nums">
               {config?.contactPhone || '0812-3456-7890'}
@@ -74,22 +74,22 @@ export default function QrContactCard({ config, compact = false, stacked = false
         </div>
         <div className="flex items-center gap-2">
           <Mail className="w-4 h-4 text-tertiary-fixed-dim shrink-0" />
-          <span className="text-[14px] text-on-surface-variant font-medium truncate">
+          <span className="text-[16px] text-on-surface-variant font-medium truncate">
             {config?.contactEmail || 'perpus@univ.ac.id'}
           </span>
         </div>
-        <div className="flex items-center justify-between pt-2 border-t border-surface-variant/40 gap-2">
+        <div className="flex items-center justify-between pt-1.5 border-t border-white/[0.08] gap-2">
           <div className="flex items-center gap-1.5">
             <Clock className="w-4 h-4 text-on-surface-variant shrink-0" />
-            <span className="text-[12px] text-on-surface font-medium tabular-nums">
+            <span className="text-[14px] text-on-surface font-medium tabular-nums">
               {config?.serviceHours || '08.00 – 20.00 WIB'}
             </span>
           </div>
           <span
-            className={`text-[11px] px-2.5 py-0.5 rounded font-semibold uppercase tracking-[0.08em] shrink-0 ${
+            className={`text-[13px] px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-[0.03em] shrink-0 ${
               config?.isOpenNow !== false
-                ? 'text-secondary bg-surface-container border border-secondary/30'
-                : 'text-error bg-error-container/30 border border-error/30'
+                ? 'text-secondary bg-secondary/10 border border-secondary/35 shadow-[0_0_12px_-4px_rgba(68,226,205,0.4)]'
+                : 'text-error bg-error-container/35 border border-error/35'
             }`}
           >
             {config?.isOpenNow !== false ? 'BUKA SEKARANG' : 'TUTUP'}

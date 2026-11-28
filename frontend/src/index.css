@@ -7,9 +7,9 @@
   body {
     margin: 0;
     padding: 0;
-    background-color: #0f131d;
-    color: #dfe2f1;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #080c14;
+    color: #eef2fa;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior: none;
@@ -18,6 +18,56 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.tv-canvas-bg {
+  background-color: #080c14;
+  background-image:
+    radial-gradient(ellipse 65% 45% at 12% 0%, rgba(68, 226, 205, 0.065), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 88% 0%, rgba(189, 194, 255, 0.055), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 50% 100%, rgba(251, 191, 36, 0.035), transparent 75%);
+}
+
+.tv-card {
+  background: linear-gradient(165deg, rgba(23, 31, 48, 0.96) 0%, rgba(15, 21, 34, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 26px -12px rgba(0, 0, 0, 0.65);
+}
+
+.tv-subcard {
+  background: linear-gradient(175deg, rgba(30, 40, 62, 0.78) 0%, rgba(20, 28, 45, 0.9) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.tv-list-row {
+  background: linear-gradient(90deg, rgba(24, 33, 52, 0.88) 0%, rgba(19, 26, 42, 0.94) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.tv-chart-grid {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 25%;
+}
+
+.marquee-viewport {
+  mask-image: linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%);
+}
+
+@keyframes slide-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::-webkit-scrollbar {

@@ -63,10 +63,10 @@ export default function ConfigPanel({
   return (
     <div className="flex flex-col gap-5 h-full">
       {/* CARD 1: Mode Lokasi Tampilan TV */}
-      <section className="bg-surface-container rounded-xl p-5 border border-surface-variant/45 shadow-sm">
+      <section className="bg-surface-container rounded-2xl p-6 border border-surface-variant/45 shadow-sm">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary border border-secondary/25 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary border border-secondary/25 shrink-0">
               <Network className="w-5 h-5" />
             </div>
             <div>
@@ -78,23 +78,23 @@ export default function ConfigPanel({
               </p>
             </div>
           </div>
-          <span className="font-display px-2.5 py-1 rounded bg-secondary/10 text-secondary text-[11px] font-semibold tracking-[0.06em] border border-secondary/30 shrink-0">
+          <span className="font-display px-3 py-1 rounded-full bg-secondary/10 text-secondary text-[11px] font-semibold tracking-[0.06em] border border-secondary/30 shrink-0">
             {isCabang ? 'LOKAL / NODE' : 'PUSAT / TERPADU'}
           </span>
         </div>
 
-        <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col gap-4">
           <div>
             <label className="block text-[11px] text-on-surface-variant uppercase tracking-[0.09em] mb-1.5 font-semibold">
               Cakupan Wilayah Data
             </label>
-            <div className="grid grid-cols-2 p-1 bg-surface-container-lowest rounded-lg border border-surface-variant/40 gap-1.5">
+            <div className="grid grid-cols-2 p-1.5 bg-surface-container-lowest rounded-xl border border-surface-variant/40 gap-1.5">
               <button
                 type="button"
                 onClick={() => handleModeSwitch('pusat')}
-                className={`py-2 px-3 rounded-md text-[13px] transition-all flex items-center justify-center gap-2 ${
+                className={`py-2 px-3 rounded-lg text-[13px] transition-all flex items-center justify-center gap-2 cursor-pointer ${
                   !isCabang
-                    ? 'bg-secondary text-on-secondary font-bold shadow-[0_0_12px_rgba(68,226,205,0.25)]'
+                    ? 'bg-secondary text-on-secondary font-bold shadow-[0_0_14px_rgba(68,226,205,0.28)]'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium'
                 }`}
               >
@@ -104,9 +104,9 @@ export default function ConfigPanel({
               <button
                 type="button"
                 onClick={() => handleModeSwitch('cabang')}
-                className={`py-2 px-3 rounded-md text-[13px] transition-all flex items-center justify-center gap-2 ${
+                className={`py-2 px-3 rounded-lg text-[13px] transition-all flex items-center justify-center gap-2 cursor-pointer ${
                   isCabang
-                    ? 'bg-secondary text-on-secondary font-bold shadow-[0_0_12px_rgba(68,226,205,0.25)]'
+                    ? 'bg-secondary text-on-secondary font-bold shadow-[0_0_14px_rgba(68,226,205,0.28)]'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium'
                 }`}
               >
@@ -124,7 +124,7 @@ export default function ConfigPanel({
               <select
                 value={config.activeBranchCode}
                 onChange={(e) => handleBranchChange(e.target.value)}
-                className="w-full bg-surface-container-low text-on-surface text-[13px] font-medium rounded-lg px-3.5 py-2.5 border border-surface-variant/45 focus:border-secondary focus:outline-none cursor-pointer"
+                className="w-full bg-surface-container-low text-on-surface text-[13px] font-medium rounded-lg px-3.5 py-2.5 border border-surface-variant/45 hover:border-surface-variant/75 focus:border-secondary focus:outline-none cursor-pointer transition-colors"
               >
                 {branchOptions.map((b) => (
                   <option key={b.branch_code} value={b.branch_code}>
@@ -135,7 +135,7 @@ export default function ConfigPanel({
             </div>
           )}
 
-          <div className="flex items-start gap-2.5 p-3 rounded-lg bg-surface-container-low border border-surface-variant/35">
+          <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-surface-container-low/90 border border-surface-variant/40">
             <Info className="w-4 h-4 text-secondary mt-0.5 shrink-0" />
             <p className="text-[12px] text-on-surface-variant leading-relaxed">
               <strong className="text-secondary font-semibold">
@@ -150,9 +150,9 @@ export default function ConfigPanel({
       </section>
 
       {/* CARD 2: Identitas Header & Logo */}
-      <section className="bg-surface-container rounded-xl p-5 border border-surface-variant/45 shadow-sm">
+      <section className="bg-surface-container rounded-2xl p-6 border border-surface-variant/45 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-container border border-primary-container/25 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary-container border border-primary-container/25 shrink-0">
             <IdCard className="w-5 h-5" />
           </div>
           <div>
@@ -165,11 +165,11 @@ export default function ConfigPanel({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3.5">
-          <div className="p-3 bg-surface-container-low rounded-lg border border-dashed border-surface-variant/50 flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-4">
+          <div className="p-3.5 bg-surface-container-low/90 rounded-xl border border-dashed border-surface-variant/55 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="h-14 min-w-[56px] max-w-[220px] px-2 rounded-lg bg-surface-container-high/60 flex items-center justify-center border border-surface-variant/40 shrink-0 overflow-hidden">
+                <div className="h-14 min-w-[56px] max-w-[220px] px-2.5 rounded-xl bg-surface-container-lowest flex items-center justify-center border border-surface-variant/45 shrink-0 overflow-hidden">
                   <img
                     src={config.logoUrl || '/dashboard-logo.png'}
                     alt="Logo Preview"
@@ -204,7 +204,7 @@ export default function ConfigPanel({
                   <button
                     type="button"
                     onClick={() => onChange({ logoUrl: '/dashboard-logo.png' })}
-                    className="px-3 py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface-variant hover:text-on-surface text-[12px] border border-surface-variant/45 transition-colors font-medium"
+                    className="px-3 py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface-variant hover:text-on-surface text-[12px] border border-surface-variant/45 transition-colors font-medium cursor-pointer"
                   >
                     Pakai Logo Default
                   </button>
@@ -213,7 +213,7 @@ export default function ConfigPanel({
                   type="button"
                   disabled={uploadingLogo}
                   onClick={() => fileInputRef.current?.click()}
-                  className="shrink-0 px-3.5 py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface text-[13px] border border-surface-variant/45 transition-colors flex items-center gap-2 font-medium"
+                  className="shrink-0 px-3.5 py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright hover:border-secondary/40 text-on-surface text-[13px] border border-surface-variant/45 transition-colors flex items-center gap-2 font-medium cursor-pointer disabled:opacity-60"
                 >
                   <Upload className="w-4 h-4 text-secondary" />
                   <span>{uploadingLogo ? 'Mengunggah...' : 'Ganti Logo'}</span>
@@ -221,7 +221,7 @@ export default function ConfigPanel({
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-[12px] text-on-surface-variant cursor-pointer select-none pt-1 border-t border-surface-variant/30">
+            <label className="flex items-center gap-2 text-[12px] text-on-surface-variant cursor-pointer select-none pt-2 border-t border-surface-variant/35">
               <input
                 type="checkbox"
                 checked={autoRemoveBg}
@@ -232,7 +232,7 @@ export default function ConfigPanel({
             </label>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <div>
               <label className="block text-[11px] text-on-surface-variant uppercase tracking-[0.09em] mb-1.5 font-semibold">
                 Nama Header Perpustakaan
@@ -241,7 +241,7 @@ export default function ConfigPanel({
                 type="text"
                 value={config.headerTitle || ''}
                 onChange={(e) => onChange({ headerTitle: e.target.value })}
-                className="w-full bg-surface-container-low text-on-surface text-[13px] rounded-lg px-3.5 py-2.5 border border-surface-variant/45 focus:border-secondary focus:outline-none uppercase tracking-wider font-semibold"
+                className="w-full bg-surface-container-low text-on-surface text-[13px] rounded-lg px-3.5 py-2.5 border border-surface-variant/45 hover:border-surface-variant/75 focus:border-secondary focus:bg-surface-container-lowest focus:outline-none uppercase tracking-wider font-semibold transition-colors"
               />
             </div>
 
@@ -253,7 +253,7 @@ export default function ConfigPanel({
                 type="text"
                 value={config.headerSubtitle || ''}
                 onChange={(e) => onChange({ headerSubtitle: e.target.value })}
-                className="w-full bg-surface-container-low text-on-surface-variant text-[13px] rounded-lg px-3.5 py-2.5 border border-surface-variant/45 focus:border-secondary focus:outline-none tracking-wide"
+                className="w-full bg-surface-container-low text-on-surface-variant text-[13px] rounded-lg px-3.5 py-2.5 border border-surface-variant/45 hover:border-surface-variant/75 focus:border-secondary focus:bg-surface-container-lowest focus:text-on-surface focus:outline-none tracking-wide transition-colors"
               />
             </div>
           </div>
@@ -261,9 +261,9 @@ export default function ConfigPanel({
       </section>
 
       {/* CARD 3: Kontrol Slide, Ticker & Notifikasi */}
-      <section className="bg-surface-container rounded-xl p-5 border border-surface-variant/45 shadow-sm flex flex-col">
+      <section className="bg-surface-container rounded-2xl p-6 border border-surface-variant/45 shadow-sm flex flex-col">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary border border-secondary/25 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary border border-secondary/25 shrink-0">
             <MonitorPlay className="w-5 h-5" />
           </div>
           <div>
@@ -276,7 +276,7 @@ export default function ConfigPanel({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col gap-4">
           <div>
             <label className="block text-[11px] text-on-surface-variant uppercase tracking-[0.09em] mb-1.5 font-semibold">
               Durasi Tayang per Slide
@@ -285,10 +285,10 @@ export default function ConfigPanel({
               <button
                 type="button"
                 onClick={() => onChange({ slideDurationSec: 20 })}
-                className={`py-2.5 px-3 rounded-lg text-[13px] flex items-center justify-center gap-2 border transition-all ${
+                className={`py-2.5 px-3 rounded-xl text-[13px] flex items-center justify-center gap-2 border transition-all cursor-pointer ${
                   Number(config.slideDurationSec) === 20
-                    ? 'bg-surface-container-high border-secondary text-secondary font-bold shadow-[0_0_12px_rgba(68,226,205,0.18)]'
-                    : 'bg-surface-container-low border-surface-variant/40 text-on-surface-variant hover:text-on-surface font-medium'
+                    ? 'bg-surface-container-high border-secondary text-secondary font-bold shadow-[0_0_14px_rgba(68,226,205,0.2)]'
+                    : 'bg-surface-container-low border-surface-variant/40 text-on-surface-variant hover:text-on-surface hover:border-surface-variant/70 font-medium'
                 }`}
               >
                 <Timer className="w-4 h-4" />
@@ -297,10 +297,10 @@ export default function ConfigPanel({
               <button
                 type="button"
                 onClick={() => onChange({ slideDurationSec: 30 })}
-                className={`py-2.5 px-3 rounded-lg text-[13px] flex items-center justify-center gap-2 border transition-all ${
+                className={`py-2.5 px-3 rounded-xl text-[13px] flex items-center justify-center gap-2 border transition-all cursor-pointer ${
                   Number(config.slideDurationSec) !== 20
-                    ? 'bg-surface-container-high border-secondary text-secondary font-bold shadow-[0_0_12px_rgba(68,226,205,0.18)]'
-                    : 'bg-surface-container-low border-surface-variant/40 text-on-surface-variant hover:text-on-surface font-medium'
+                    ? 'bg-surface-container-high border-secondary text-secondary font-bold shadow-[0_0_14px_rgba(68,226,205,0.2)]'
+                    : 'bg-surface-container-low border-surface-variant/40 text-on-surface-variant hover:text-on-surface hover:border-surface-variant/70 font-medium'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
@@ -318,7 +318,7 @@ export default function ConfigPanel({
                 {tickerSpeedLabels[config.tickerSpeed] || '24 px/detik'}
               </span>
             </div>
-            <div className="bg-surface-container-low p-3 rounded-lg border border-surface-variant/35 flex flex-col gap-2">
+            <div className="bg-surface-container-low/90 p-3.5 rounded-xl border border-surface-variant/40 flex flex-col gap-2">
               <input
                 type="range"
                 min="1"

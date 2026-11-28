@@ -24,15 +24,15 @@ export default function PopupToast({ toast, onDismiss }) {
       : 'text-primary-container';
 
   return (
-    <div className="absolute bottom-5 right-6 z-50 flex items-center gap-3 bg-surface-container-high/95 backdrop-blur-md px-4 py-3 rounded-xl border border-secondary/45 shadow-2xl max-w-md transition-all duration-300">
-      <div className="w-8 h-8 rounded-full bg-secondary-container/20 flex items-center justify-center shrink-0">
+    <div className="absolute bottom-3 right-3 z-50 flex items-center gap-3 bg-[#172033]/95 backdrop-blur-md px-4 py-3 rounded-xl border border-secondary/45 shadow-[0_12px_32px_rgba(0,0,0,0.6)] max-w-md transition-all duration-300">
+      <div className="w-9 h-9 rounded-full bg-secondary-container/20 flex items-center justify-center shrink-0">
         <IconComp className={`w-5 h-5 ${iconColor}`} />
       </div>
       <div className="flex flex-col min-w-0 pr-2">
-        <span className="text-[13px] text-on-surface font-semibold tracking-wide truncate">
+        <span className="text-[15px] text-on-surface font-semibold tracking-normal truncate">
           {toast.title}
         </span>
-        <span className="text-[11px] text-secondary font-medium truncate">
+        <span className="text-[13px] text-secondary font-medium truncate">
           {toast.subtitle}
         </span>
       </div>

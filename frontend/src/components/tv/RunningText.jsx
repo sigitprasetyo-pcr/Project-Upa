@@ -21,9 +21,9 @@ export default function RunningText({ ddcClasses = [], speed = 1, terminalNode =
       ];
 
   const renderSegment = (prefix) => (
-    <div className="flex items-center gap-8 pr-8">
+    <div className="flex items-center gap-7 pr-7">
       {items.map((item) => (
-        <span key={`${prefix}-${item.code}`} className="text-[13px] tracking-[0.04em] text-on-surface-variant font-medium">
+        <span key={`${prefix}-${item.code}`} className="text-[15px] tracking-[0.01em] text-on-surface-variant font-medium">
           <span className="font-display text-primary font-bold tabular-nums">[{item.code}]</span>{' '}
           <span className="uppercase">{item.label}:</span>{' '}
           <strong className="font-display text-secondary font-bold tabular-nums">{formatNumber(item.count)} EKS</strong>
@@ -33,26 +33,26 @@ export default function RunningText({ ddcClasses = [], speed = 1, terminalNode =
   );
 
   return (
-    <footer className="h-[54px] px-10 bg-surface-container-low border-t border-surface-variant/40 flex items-center justify-between shrink-0 overflow-hidden">
-      <div className="flex items-center gap-2 text-primary-container shrink-0 pr-5 bg-surface-container-low z-10">
+    <footer className="h-[46px] px-4 bg-gradient-to-r from-[#0e1422] via-[#131b2e] to-[#0e1422] border-t border-white/[0.08] flex items-center justify-between shrink-0 overflow-hidden">
+      <div className="flex items-center gap-2 text-primary-container shrink-0 pr-3 z-10 bg-primary-container/10 border border-primary-container/25 px-3 py-1 rounded-md mr-3">
         <ArrowLeftRight className="w-4 h-4" />
-        <span className="text-[12px] font-bold uppercase tracking-[0.1em]">
-          KLASIFIKASI DDC:
+        <span className="text-[14px] font-bold uppercase tracking-[0.03em]">
+          KLASIFIKASI DDC
         </span>
       </div>
 
-      <div className="flex-1 overflow-hidden relative">
+      <div className="flex-1 overflow-hidden relative marquee-viewport">
         <div className={speedClass}>
           {renderSegment('a')}
           {renderSegment('b')}
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 pl-5 bg-surface-container-low z-10">
-        <span className="text-[11px] text-on-surface-variant font-medium uppercase tracking-[0.1em]">
+      <div className="flex items-center gap-2 shrink-0 pl-4 z-10">
+        <span className="text-[13px] text-on-surface-variant font-medium uppercase tracking-[0.03em]">
           {terminalNode}
         </span>
-        <div className="w-2 h-2 rounded-full bg-secondary-container" />
+        <div className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_#44e2cd]" />
       </div>
     </footer>
   );

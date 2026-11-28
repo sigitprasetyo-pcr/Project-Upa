@@ -75,19 +75,19 @@ export default function TvDisplayPage() {
         }}
         className="box-border shrink-0"
       >
-        <div className="w-full h-full flex flex-col justify-between bg-surface-container-lowest overflow-hidden relative">
+        <div className="w-full h-full flex flex-col justify-between tv-canvas-bg overflow-hidden relative">
           <TvHeader
             config={config}
             connectionStatus={connectionStatus}
           />
 
-          <main className="flex-1 px-6 pt-5 pb-2 bg-surface-container-lowest overflow-hidden relative min-h-0">
+          <main className="flex-1 px-1.5 pt-1.5 pb-0.5 overflow-hidden relative min-h-0">
             <PopupToast toast={activeToast} onDismiss={dismissToast} />
 
             {!snapshot ? (
               <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-on-surface-variant">
                 <div className="w-8 h-8 rounded-full border-2 border-secondary border-t-transparent animate-spin" />
-                <span className="font-display text-lg tracking-wider uppercase">
+                <span className="font-display text-[20px] tracking-wide uppercase">
                   Memuat Telemetri SLiMS...
                 </span>
               </div>
@@ -100,7 +100,7 @@ export default function TvDisplayPage() {
 
           {/* Centered Minimalist Auto-Slide Dots */}
           <div
-            className="shrink-0 py-2.5 flex items-center justify-center gap-2.5 bg-surface-container-lowest"
+            className="shrink-0 py-1 flex items-center justify-center gap-2"
             role="tablist"
             aria-label="Indikator slide otomatis"
           >
@@ -115,10 +115,10 @@ export default function TvDisplayPage() {
                   aria-label={`Slide ${idx + 1}`}
                   title={`Slide ${idx + 1}`}
                   onClick={() => goToSlide(idx)}
-                  className={`h-2.5 rounded-full transition-all duration-500 ${
+                  className={`h-2 rounded-full transition-all duration-500 ${
                     isActive
-                      ? 'w-9 bg-secondary'
-                      : 'w-2.5 bg-surface-bright hover:bg-on-surface-variant/60'
+                      ? 'w-10 bg-gradient-to-r from-secondary to-secondary-container shadow-[0_0_12px_rgba(68,226,205,0.45)]'
+                      : 'w-2.5 bg-white/20 hover:bg-on-surface-variant/60'
                   }`}
                 />
               );
