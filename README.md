@@ -1,19 +1,19 @@
 # SLiMS TV Dashboard
 
-Dashboard informasi Smart TV real-time untuk memantau statistik perpustakaan SLiMS (mode **Pusat** maupun **Cabang**) secara otomatis, ringan, dan aman melalui koneksi *read-only*.
+Dashboard informasi Smart TV real-time untuk memantau statistik perpustakaan SLiMS dan repositori karya ilmiah (mode **Pusat** maupun **Cabang**) secara otomatis, ringan, dan aman melalui koneksi *read-only* SQL View.
 
 ---
 
 ## Arsitektur & Layanan
 
-Proyek ini terdiri dari 5 layanan utama di dalam `docker-compose.yml`:
+Proyek ini terdiri dari 5 layanan utama pada `docker-compose.yml`:
 
 | Layanan | Container | Port | Fungsi |
 | :--- | :--- | :--- | :--- |
 | **Frontend** | `slims-tv-frontend` | `8080` → `80` | Antarmuka TV Display & Panel Admin (React + Vite + Tailwind CSS + Nginx) |
 | **Backend API** | `slims-tv-backend` | `4000` | REST API Admin, autentikasi JWT, upload logo, & broadcaster SSE real-time |
-| **Sync Worker** | `slims-tv-sync-worker` | - | Penarik data *read-only* berkala (tiap 20 detik) dari SQL View / DB SLiMS ke Redis & MySQL lokal |
-| **MySQL Lokal** | `slims-tv-mysql-local` | `3307` → `3306` | Penyimpanan pengaturan dashboard, cabang, data lokal mandiri, & snapshot fallback |
+| **Sync Worker** | `slims-tv-sync-worker` | - | Penarik data *read-only* berkala (default 30 detik) dari SQL View `vw_tv_*` ke Redis & MySQL lokal |
+| **MySQL Lokal** | `slims-tv-mysql-local` | `3307` → `3306` | Penyimpanan pengaturan dashboard, konfigurasi cabang, data lokal mandiri, & snapshot |
 | **Redis** | `slims-tv-redis` | - | Cache snapshot & Pub/Sub event real-time antara Worker, Backend, dan layar TV |
 
 ---
@@ -27,7 +27,7 @@ Proyek ini terdiri dari 5 layanan utama di dalam `docker-compose.yml`:
 │   ├── mysql-local/      # Skema awal database internal (init.sql)
 │   └── nginx/            # Konfigurasi reverse proxy & SSE Nginx
 ├── frontend/             # Aplikasi React (TV Display & Admin Panel)
-├── sync-worker/          # Worker sinkronisasi read-only ke database SLiMS / View
+├── sync-worker/          # Worker sinkronisasi read-only ke SQL View / DB SLiMS
 ├── .env.example          # Contoh konfigurasi environment
 ├── docker-compose.yml    # Orkestrasi seluruh container
 └── package.json          # Skrip workspace root
@@ -41,7 +41,7 @@ Proyek ini terdiri dari 5 layanan utama di dalam `docker-compose.yml`:
    ```powershell
    Copy-Item .env.example .env
    ```
-   Sesuaikan nilai `JWT_SECRET`, `ADMIN_DEFAULT_PASSWORD`, dan port di `.env` bila diperlukan.
+   Sesuaikan konfigurasi di `.env` (seperti `JWT_SECRET`, `ADMIN_DEFAULT_PASSWORD`, `SYNC_INTERVAL_SECONDS`, dan `SLIMS_DEMO_FALLBACK`).
 
 2. **Build dan jalankan seluruh container**:
    ```powershell
@@ -74,21 +74,22 @@ Kredensial admin bawaan mengacu pada `.env` (`ADMIN_DEFAULT_USERNAME` / `ADMIN_D
 
 ## Koneksi ke Database Lokal XAMPP (Windows)
 
-Karena `backend` dan `sync-worker` berjalan di dalam Docker, gunakan konfigurasi berikut pada menu **Admin Panel → Koneksi SLiMS & Data Lokal**:
+Karena `backend` dan `sync-worker` berjalan di dalam Docker, isi konfigurasi koneksi di **Admin Panel → Koneksi SLiMS & Data Lokal** dengan:
 
-- **Host / IP:** `host.docker.internal` *(bukan `localhost`)*
+- **Host / IP:** `host.docker.internal` *(pengganti `localhost` agar Docker dapat mengakses MySQL/MariaDB di Windows)*
 - **Port:** `3306`
 - **Tipe DB:** `MariaDB` / `MySQL`
 - **Database:** nama database lokal Anda (mis. `slims9` atau `manajemen skripsi`)
-- **User Read-Only:** user MySQL dengan izin `SELECT` (disarankan membuat user khusus `slims_readonly`@`%`)
+- **User Read-Only:** user MySQL dengan izin `SELECT` (atau `root` jika diizinkan akses dari jaringan Docker)
+- **Password:** isi sesuai password user DB (centang **Kosongkan password** jika database tanpa password)
 
-`sync-worker` memprioritaskan pembacaan melalui **SQL View (`vw_tv_*`)** agar beban query ke server database utama tetap ringan dan aman, dengan fallback otomatis ke query *read-only* standar jika view belum tersedia.
+`sync-worker` memprioritaskan pembacaan melalui **SQL View (`vw_tv_*`)** agar beban query ke server database utama tetap ringan dan aman, dengan fallback otomatis ke query *read-only* standar apabila view belum tersedia.
 
 ---
 
 ## Pengembangan Lokal (Tanpa Docker untuk App)
 
-Pastikan MySQL dan Redis sudah aktif sesuai konfigurasi `.env`, lalu jalankan per layanan dari root proyek:
+Pastikan MySQL dan Redis aktif sesuai konfigurasi `.env`, lalu jalankan per layanan dari root proyek:
 
 ```powershell
 npm run dev:backend
