@@ -3,7 +3,7 @@ const mysql = require('mysql2/promise');
 const poolRegistry = new Map();
 
 function buildPoolKey(cfg) {
-  return `${cfg.db_host}:${cfg.db_port || 3306}:${cfg.db_name}:${cfg.db_user || ''}`;
+  return `${cfg.db_host}:${cfg.db_port || 3306}:${cfg.db_name}:${cfg.db_user || ''}:${cfg.db_password || ''}`;
 }
 
 /**

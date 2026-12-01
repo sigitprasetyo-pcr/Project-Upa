@@ -178,7 +178,7 @@ export default function DatabaseManager({
                       </span>
                       <button
                         type="button"
-                        onClick={() => setEditingBranch({ ...br, db_password: '' })}
+                        onClick={() => setEditingBranch({ ...br, db_password: '', clear_password: false })}
                         className="px-2.5 py-1 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface-variant hover:text-secondary text-[12px] border border-surface-variant/40 flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <Edit3 className="w-3 h-3" />
@@ -310,13 +310,36 @@ export default function DatabaseManager({
               <label className={LABEL_CLS}>{f.label}</label>
               <input
                 type={f.type}
-                value={editingBranch[f.key] || ''}
+                autoComplete={f.type === 'password' ? 'new-password' : 'off'}
+                disabled={f.key === 'db_password' && Boolean(editingBranch.clear_password)}
+                value={f.key === 'db_password' && editingBranch.clear_password ? '' : (editingBranch[f.key] || '')}
                 onChange={(e) => setEditingBranch({ ...editingBranch, [f.key]: e.target.value })}
-                placeholder={f.placeholder}
+                placeholder={
+                  f.key === 'db_password' && !editingBranch.has_password
+                    ? '(saat ini kosong)'
+                    : f.placeholder
+                }
                 className={INPUT_CLS}
               />
             </div>
           ))}
+          {editingBranch.id && (
+            <label className="col-span-2 flex items-center gap-2 text-[12px] text-on-surface-variant cursor-pointer select-none pt-1">
+              <input
+                type="checkbox"
+                checked={Boolean(editingBranch.clear_password)}
+                onChange={(e) =>
+                  setEditingBranch({
+                    ...editingBranch,
+                    clear_password: e.target.checked,
+                    db_password: e.target.checked ? '' : editingBranch.db_password
+                  })
+                }
+                className="accent-[#44e2cd] w-4 h-4 cursor-pointer"
+              />
+              <span>Kosongkan password (database tanpa password)</span>
+            </label>
+          )}
         </ModalShell>
       )}
 

@@ -7,7 +7,8 @@ const { loadCurrentSettings } = require('./dashboard.controller');
 const { getConnectedClientCount } = require('./sse.controller');
 
 const BRANCH_SELECT_SQL = `SELECT id, branch_code, name, location_label, is_central, db_type,
-  db_host, db_port, db_name, db_user, is_active, last_ping_ms, last_status, last_checked_at
+  db_host, db_port, db_name, db_user, (db_password IS NOT NULL AND db_password <> '') AS has_password,
+  is_active, last_ping_ms, last_status, last_checked_at
   FROM branches ORDER BY is_central DESC, id ASC`;
 
 async function fetchBranches() {
@@ -159,6 +160,44 @@ async function uploadLogo(req, res) {
   }
 }
 
+async function testSingleBranch(branch) {
+  if (!branch.db_host || !branch.db_name || branch.db_type === 'local_only') {
+    await pool.query(
+      "UPDATE branches SET last_ping_ms = NULL, last_status = 'demo', last_checked_at = NOW() WHERE id = ?",
+      [branch.id]
+    );
+    return { branchCode: branch.branch_code, status: 'demo', pingMs: null };
+  }
+
+  const start = Date.now();
+  let conn;
+  try {
+    conn = await mysql.createConnection({
+      host: branch.db_host,
+      port: Number(branch.db_port || 3306),
+      user: branch.db_user || 'slims_readonly',
+      password: branch.db_password || '',
+      database: branch.db_name,
+      connectTimeout: 3500
+    });
+    await conn.query('SELECT 1');
+    const pingMs = Date.now() - start;
+    await pool.query(
+      "UPDATE branches SET last_ping_ms = ?, last_status = 'online', last_checked_at = NOW() WHERE id = ?",
+      [pingMs, branch.id]
+    );
+    return { branchCode: branch.branch_code, status: 'online', pingMs };
+  } catch (err) {
+    await pool.query(
+      "UPDATE branches SET last_ping_ms = NULL, last_status = 'offline', last_checked_at = NOW() WHERE id = ?",
+      [branch.id]
+    );
+    return { branchCode: branch.branch_code, status: 'offline', pingMs: null, error: err.message };
+  } finally {
+    if (conn) await conn.end().catch(() => {});
+  }
+}
+
 async function upsertBranch(req, res) {
   try {
     const {
@@ -173,6 +212,7 @@ async function upsertBranch(req, res) {
       db_name = null,
       db_user = null,
       db_password,
+      clear_password = false,
       is_active = 1
     } = req.body || {};
 
@@ -181,7 +221,13 @@ async function upsertBranch(req, res) {
     }
 
     if (id) {
-      if (db_password !== undefined && db_password !== '') {
+      if (clear_password) {
+        await pool.query(
+          `UPDATE branches SET branch_code=?, name=?, location_label=?, is_central=?, db_type=?,
+           db_host=?, db_port=?, db_name=?, db_user=?, db_password=NULL, is_active=? WHERE id=?`,
+          [branch_code, name, location_label, is_central ? 1 : 0, db_type, db_host || null, Number(db_port || 3306), db_name || null, db_user || null, is_active ? 1 : 0, id]
+        );
+      } else if (db_password !== undefined && db_password !== '') {
         await pool.query(
           `UPDATE branches SET branch_code=?, name=?, location_label=?, is_central=?, db_type=?,
            db_host=?, db_port=?, db_name=?, db_user=?, db_password=?, is_active=? WHERE id=?`,
@@ -200,8 +246,13 @@ async function upsertBranch(req, res) {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE name=VALUES(name), location_label=VALUES(location_label), db_type=VALUES(db_type),
          db_host=VALUES(db_host), db_port=VALUES(db_port), db_name=VALUES(db_name), db_user=VALUES(db_user), is_active=VALUES(is_active)`,
-        [branch_code, name, location_label, is_central ? 1 : 0, db_type, db_host || null, Number(db_port || 3306), db_name || null, db_user || null, db_password || null, is_active ? 1 : 0]
+        [branch_code, name, location_label, is_central ? 1 : 0, db_type, db_host || null, Number(db_port || 3306), db_name || null, db_user || null, clear_password ? null : (db_password || null), is_active ? 1 : 0]
       );
+    }
+
+    const [[savedBranch]] = await pool.query('SELECT * FROM branches WHERE branch_code = ? LIMIT 1', [branch_code]);
+    if (savedBranch) {
+      await testSingleBranch(savedBranch);
     }
 
     await publishSyncCommand('branch_updated');
@@ -218,42 +269,7 @@ async function testAllBranchConnections(req, res) {
     const results = [];
 
     for (const branch of branches) {
-      if (!branch.db_host || !branch.db_name || branch.db_type === 'local_only') {
-        await pool.query(
-          "UPDATE branches SET last_ping_ms = NULL, last_status = 'demo', last_checked_at = NOW() WHERE id = ?",
-          [branch.id]
-        );
-        results.push({ branchCode: branch.branch_code, status: 'demo', pingMs: null });
-        continue;
-      }
-
-      const start = Date.now();
-      let conn;
-      try {
-        conn = await mysql.createConnection({
-          host: branch.db_host,
-          port: Number(branch.db_port || 3306),
-          user: branch.db_user || 'slims_readonly',
-          password: branch.db_password || '',
-          database: branch.db_name,
-          connectTimeout: 3500
-        });
-        await conn.query('SELECT 1');
-        const pingMs = Date.now() - start;
-        await pool.query(
-          "UPDATE branches SET last_ping_ms = ?, last_status = 'online', last_checked_at = NOW() WHERE id = ?",
-          [pingMs, branch.id]
-        );
-        results.push({ branchCode: branch.branch_code, status: 'online', pingMs });
-      } catch (err) {
-        await pool.query(
-          "UPDATE branches SET last_ping_ms = NULL, last_status = 'offline', last_checked_at = NOW() WHERE id = ?",
-          [branch.id]
-        );
-        results.push({ branchCode: branch.branch_code, status: 'offline', pingMs: null, error: err.message });
-      } finally {
-        if (conn) await conn.end().catch(() => {});
-      }
+      results.push(await testSingleBranch(branch));
     }
 
     return res.json({ results });

@@ -6,6 +6,7 @@ const { fetchKunjunganStats } = require('../queries/kunjungan.query');
 const { fetchTransaksiStats } = require('../queries/transaksi.query');
 const { fetchKaryaIlmiahStats } = require('../queries/karyaIlmiah.query');
 const { fetchKeterlambatanStats, maskNim } = require('../queries/keterlambatan.query');
+const { fetchDashboardFromViews } = require('../queries/views.query');
 
 const previousSnapshotMap = new Map();
 
@@ -147,7 +148,7 @@ function buildDemoPayload(branch) {
       )
     },
     karyaIlmiah: {
-      periodeLabel: 'Akumulasi Wisuda Periode Gasal 2025/2026',
+      periodeLabel: 'Akumulasi Periode Wisuda Ganjil 2026/2027',
       counts: {
         d3Ta: isCentral ? 1210 : 280,
         skripsiS1: isCentral ? 8430 : 1940,
@@ -273,35 +274,74 @@ async function syncSingleBranch(branch, overrides) {
   let sourceStatus = 'demo_fallback';
 
   if (ping.connected && ping.pool) {
-    const [koleksi, kunjungan, transaksi, karyaIlmiah, keterlambatan] = await Promise.all([
-      fetchKoleksiStats(ping.pool),
-      fetchKunjunganStats(ping.pool),
-      fetchTransaksiStats(ping.pool),
-      fetchKaryaIlmiahStats(ping.pool),
-      fetchKeterlambatanStats(ping.pool)
-    ]);
+    let viewData = null;
+    try {
+      viewData = await fetchDashboardFromViews(ping.pool);
+    } catch (viewErr) {
+      console.warn(`[SyncWorker] View query unavailable for ${branch.branch_code}, using base fallback:`, viewErr.message);
+    }
+
+    const [koleksi, kunjungan, transaksi, karyaIlmiah, keterlambatan] = viewData
+      ? [
+          viewData.koleksi,
+          viewData.kunjungan,
+          viewData.transaksi,
+          viewData.karyaIlmiah,
+          viewData.keterlambatan
+        ]
+      : await Promise.all([
+          fetchKoleksiStats(ping.pool),
+          fetchKunjunganStats(ping.pool),
+          fetchTransaksiStats(ping.pool),
+          fetchKaryaIlmiahStats(ping.pool),
+          fetchKeterlambatanStats(ping.pool)
+        ]);
 
     const demoTemplate = buildDemoPayload(branch);
+    const isCentral = Boolean(branch.is_central || branch.branch_code === 'pusat');
+    const liveFaculties = Array.isArray(kunjungan.faculties) ? kunjungan.faculties : [];
+    const liveTotalToday = Number(kunjungan.totalToday || 0);
+    const liveBorrowToday = Number(transaksi.peminjamanHariIni || 0);
+    const liveReturnToday = Number(transaksi.pengembalianHariIni || 0);
+
     payload = {
       ...demoTemplate,
+      branchCode: branch.branch_code,
+      branchName: branch.name,
+      isCentral,
       koleksi: {
         ...demoTemplate.koleksi,
         ...koleksi,
-        popularBooks: koleksi.popularBooks.length > 0 ? koleksi.popularBooks : demoTemplate.koleksi.popularBooks
+        totalFakultas: liveFaculties.length,
+        popularBooks: Array.isArray(koleksi.popularBooks) ? koleksi.popularBooks : []
       },
       kunjungan: {
         ...demoTemplate.kunjungan,
         ...kunjungan,
-        faculties: kunjungan.faculties.length > 0 ? kunjungan.faculties : demoTemplate.kunjungan.faculties
+        totalToday: liveTotalToday,
+        capacityPct: liveTotalToday > 0
+          ? Math.min(100, Math.round((liveTotalToday / (isCentral ? 1500 : 500)) * 100))
+          : 0,
+        floors: isCentral ? [] : [{ name: branch.name, count: liveTotalToday }],
+        faculties: liveFaculties,
+        topPrograms: liveFaculties.slice(0, 3).map((f) => f.name)
       },
       transaksi: {
         ...demoTemplate.transaksi,
-        ...transaksi
+        ...transaksi,
+        peminjamanHariIni: liveBorrowToday,
+        pengembalianHariIni: liveReturnToday,
+        peminjamanTargetPct: liveBorrowToday > 0
+          ? Math.min(100, Math.round((liveBorrowToday / (isCentral ? 200 : 50)) * 100))
+          : 0,
+        ketepatanWaktuPct: liveReturnToday > 0 ? 100 : 0,
+        validasiAktivasiHariIni: Number(transaksi.validasiAktivasiHariIni || 0),
+        bebasPustakaHariIni: Number(transaksi.bebasPustakaHariIni || 0)
       },
       karyaIlmiah: {
         ...demoTemplate.karyaIlmiah,
         ...karyaIlmiah,
-        latest: karyaIlmiah.latest.length > 0 ? karyaIlmiah.latest : demoTemplate.karyaIlmiah.latest
+        latest: Array.isArray(karyaIlmiah.latest) ? karyaIlmiah.latest : []
       },
       keterlambatan
     };
